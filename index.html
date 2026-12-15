@@ -40,6 +40,7 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 8px);width:7px;height:7px;bor
 .tag{padding:3px 12px 3px 10px;border:1px solid rgba(255,255,255,.8);border-radius:99px;font-size:12px;color:#546479;background:rgba(255,255,255,.55);max-width:47%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;box-shadow:0 1px 6px rgba(80,105,140,.08)}
 .tag::before{content:"";width:5px;height:5px;border-radius:50%;background:#9db3ca;flex:none}
 .tag i{font-style:normal;color:var(--sub)}
+.quote-preview{font-size:11px;color:#718198;border-left:2px solid #9aacc0;padding:3px 8px;margin-bottom:5px;opacity:.9}.msg-menu{position:absolute;z-index:12;display:flex;align-items:center;gap:0;padding:5px;border-radius:13px;background:#273342;color:#fff;box-shadow:0 8px 26px rgba(30,45,65,.24);white-space:nowrap;animation:menuIn .12s ease-out}.msg-menu button{padding:7px 16px;color:#fff;font-size:13px;letter-spacing:.04em}.msg-menu button+button{border-left:1px solid rgba(255,255,255,.2)}.msg-menu:after{content:"";position:absolute;bottom:-6px;left:var(--arrow-x,24px);width:12px;height:12px;background:#273342;transform:rotate(45deg);border-radius:2px;z-index:-1}@keyframes menuIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}.card mark{background:#f4e6a8;border-radius:3px}
 #msgs{flex:1;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .m{display:flex;gap:8px;max-width:84%;align-items:flex-end}
 .m .av{width:30px;height:30px;font-size:12px;border:1.5px solid #fff}
@@ -47,7 +48,8 @@ nav .dot{position:absolute;top:6px;left:calc(50% + 8px);width:7px;height:7px;bor
 .b{padding:9px 14px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.92);box-shadow:0 1px 8px rgba(70,95,130,.08);white-space:pre-wrap;word-break:break-word}
 .me .b{background:var(--me);border-radius:18px 18px 5px 18px}
 .ts,.sn{align-self:center;font-size:11.5px;color:#8392a4;background:rgba(255,255,255,.5);padding:2px 10px;border-radius:99px;letter-spacing:.06em}
-.typing span{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:#9aabbf;animation:bl 1.2s infinite}
+.typing{display:flex;align-items:center;gap:6px;color:#6d7f94;font-size:13.5px;letter-spacing:.04em}
+.typing span{display:inline-block;width:5px;height:5px;border-radius:50%;background:#9aabbf;animation:bl 1.2s infinite}
 .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
 @keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
 .empty{margin:auto;color:var(--sub);text-align:center;font-size:13px;letter-spacing:.14em;padding:40px 0}
@@ -125,7 +127,7 @@ set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circ
 const TABS=[['chat','聊天'],['mail','来信'],['cards','字卡'],['set','设置']];
 const CATS={状态:'显示在聊天页头像下方',心情:'显示在聊天页头像下方',拍一拍:'你拍一拍他之后，他从这里随机回一条（没有则用字卡）',字卡:'回复、主动发来的话和来信，都从这里随机抽'};
 const BGS=['linear-gradient(180deg,#f3f6fa,#e0e7ef)','linear-gradient(160deg,#e1e9f2,#c5d3e4 60%,#b4c3d8)','radial-gradient(circle at 25% 10%,#f8fafd,#d2dae6 72%)','linear-gradient(200deg,#e8ebf1,#cbcedb 60%,#b9bdcf)','linear-gradient(180deg,#dde9ec,#bfd0d6)','linear-gradient(180deg,#323c4a,#1f2732)','linear-gradient(180deg,#f1f1f4,#e2e4ea)','linear-gradient(170deg,#e9edf3,#d8e0ea 50%,#c4cfde)'];
-const def=()=>({cfg:{name:'Ta',me:'我',rMin:3,rMax:5,pOn:true,pMin:120,pMax:60,lOn:true,lMin:6,lMax:36,mood:true,ghost:10,stPct:25,ts:'gap',readOn:true,suffix:'的小脑袋',patPct:12,lrMin:5,lrMax:120,lnMin:2,lnMax:4,pcMin:1,pcMax:2,ccMin:1,ccMax:2,cj:'nl'},st:{me:[],ta:[]},av:'',meAv:'',bg:0,bgImg:'',msgs:[],letters:[],cards:{状态:[],心情:[],拍一拍:[],字卡:[]},cur:{状态:'',心情:''},used:{},pending:[],nextP:0,nextL:0,unread:false});
+const def=()=>({cfg:{name:'Ta',me:'我',rMin:3,rMax:300,rUnit:'seconds',pOn:true,pMin:120,pMax:60,lOn:true,lMin:6,lMax:36,mood:true,moodMin:5,moodMax:180,quotePct:25,ghost:10,stPct:25,ts:'gap',readOn:true,suffix:'的小脑袋',patPct:12,lrMin:5,lrMax:120,lnMin:2,lnMax:4,pcMin:1,pcMax:2,ccMin:1,ccMax:2,cj:'nl'},st:{me:[],ta:[]},av:'',meAv:'',bg:0,bgImg:'',msgs:[],letters:[],cards:{状态:[],心情:[],拍一拍:[],字卡:[]},cur:{状态:'',心情:''},used:{},pending:[],nextP:0,nextL:0,nextMood:0,unread:false});
 function normCards(c){
   const o=Object.assign(def().cards,c||{});
   ['回复','主动','来信','语录'].forEach(k=>{
@@ -133,12 +135,13 @@ function normCards(c){
   });
   return o;
 }
-let S=def(),tab='chat',cat='状态',lastTyping=false;
+let S=def(),tab='chat',cat='状态',lastTyping=false,selectedCards=new Set(),pendingQuote=null;
 try{
   const r=JSON.parse(localStorage.getItem(KEY));
   if(r){
     S=Object.assign(def(),r);
     S.cfg=Object.assign(def().cfg,r.cfg);
+    if(!r.cfg || r.cfg.rUnit!=='seconds'){S.cfg.rMax=Math.max(0,Number(S.cfg.rMax)||0)*60;S.cfg.rUnit='seconds';}
     S.cards=normCards(r.cards);
     S.st=Object.assign({me:[],ta:[]},r.st||{});
     ['url','key','model','persona','auto','pass'].forEach(k=>delete S.cfg[k]);
@@ -154,21 +157,28 @@ const avatar=(src,name)=>src?`<img class="av" src="${src}" alt="">`:`<div class=
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#app').appendChild(e);setTimeout(()=>e.remove(),2200)}
 
 const span=(lo,hi)=>lo+(hi-lo)*Math.pow(Math.random(),1.5);
-const replyDelay=()=>{const lo=Math.max(0,S.cfg.rMin),hi=Math.max(lo,S.cfg.rMax*60);return span(lo,hi)*1000};
+const replyDelay=()=>{const lo=Math.max(0,S.cfg.rMin),hi=Math.max(lo,S.cfg.rMax);return span(lo,hi)*1000};
 const nextPDelay=()=>{const lo=Math.max(1,S.cfg.pMin),hi=Math.max(lo,S.cfg.pMax*60);return span(lo,hi)*1000};
 const SEP={nl:'\n',sp:' ',no:''};
 const rint=(a,b)=>{a=Math.max(1,Math.round(a)||1);b=Math.max(a,Math.round(b)||a);return a+Math.floor(Math.random()*(b-a+1))};
 const letterDelay=()=>{const lo=Math.max(0,S.cfg.lrMin),hi=Math.max(lo,S.cfg.lrMax);return span(lo,hi)*60000};
 const nextLDelay=()=>{const lo=Math.max(.01,S.cfg.lMin),hi=Math.max(lo,S.cfg.lMax);return span(lo,hi)*3600e3};
 
+// 聊天字卡池：默认「字卡」+ 所有自定义分组；状态、心情、拍一拍仍各自独立。
+function chatCardPool(){
+  const excluded=new Set(['状态','心情','拍一拍']);
+  return [...new Set(Object.entries(S.cards||{}).filter(([k])=>!excluded.has(k)).flatMap(([,a])=>Array.isArray(a)?a:[]).map(v=>String(v||'').trim()).filter(Boolean))];
+}
+function cardPool(k){return k==='字卡'?chatCardPool():(Array.isArray(S.cards[k])?S.cards[k]:[])}
 function stitch(k,lo,hi,sep){
-  const n=Math.min((S.cards[k]||[]).length,rint(lo,hi)),out=[];
+  const pool=cardPool(k),n=Math.min(pool.length,rint(lo,hi)),out=[];
   for(let i=0;i<n;i++){const v=pick(k);if(v&&!out.includes(v))out.push(v)}
   return out.join(sep);
 }
 function pick(k){
-  const a=S.cards[k]||[];if(!a.length)return null;
-  const u=S.used[k]=S.used[k]||[];
+  const a=cardPool(k);if(!a.length)return null;
+  const key=k==='字卡'?'__chat_pool__':k;
+  const u=S.used[key]=S.used[key]||[];
   let c=a.filter(x=>!u.includes(x));
   if(!c.length){u.length=0;c=a}
   const v=rnd(c);u.push(v);
@@ -226,6 +236,12 @@ function vChat(){
     const im=e.target.closest('.ph');
     if(im)sheet(`<img src="${im.src}" alt="" style="width:100%;border-radius:14px;display:block">`);
   };
+  let holdTimer=null,holdFired=false;
+  const msgNode=e=>e.target.closest('.m');
+  $('#msgs').addEventListener('contextmenu',e=>{const n=msgNode(e);if(!n)return;e.preventDefault();if(holdFired)return;const nodes=[...$('#msgs').querySelectorAll('.m')].filter(x=>!x.classList.contains('typing'));const idx=nodes.indexOf(n);if(idx>=0)messageActions(idx,n)});
+  $('#msgs').addEventListener('touchstart',e=>{const n=msgNode(e);if(!n)return;const nodes=[...$('#msgs').querySelectorAll('.m')].filter(x=>!x.classList.contains('typing'));const idx=nodes.indexOf(n);if(idx<0)return;holdFired=false;holdTimer=setTimeout(()=>{holdFired=true;messageActions(idx,n)},550)},{passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(ev=>$('#msgs').addEventListener(ev,()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null},{passive:true}));
+  $('#msgs').addEventListener('click',e=>{if(holdFired){e.preventDefault();e.stopPropagation();holdFired=false}},true);
   document.querySelectorAll('.tag').forEach(t=>t.onclick=()=>moodSheet(t.dataset.k));
   drawTags();drawMsgs();
   const go=()=>{const v=$('#in').value.trim();if(v){$('#in').value='';send(v)}};
@@ -234,7 +250,7 @@ function vChat(){
 function drawTags(){
   document.querySelectorAll('.tag').forEach(t=>{t.innerHTML=`<i>${t.dataset.k}</i>${esc(S.cur[t.dataset.k]||'未设置')}`});
 }
-const typing=()=>S.pending.some(p=>p.k==='msg'&&!p.g&&p.at-Date.now()<4500);
+const typing=()=>S.pending.some(p=>(p.k==='msg'||p.k==='msg2'||p.k==='pm')&&!p.g&&p.at-Date.now()<6000);
 function stamp(t){
   const d=new Date(t),n=new Date(),y=new Date(n-864e5);
   if(d.toDateString()===n.toDateString())return hm(t);
@@ -255,16 +271,47 @@ function drawMsgs(){
     }
     if(m.r==='s'){h+=`<div class="sn">${esc(m.t)}</div>`;return}
     const me=m.r==='me';
-    const body=m.img?`<div class="b st"><img class="${m.ph?'ph':''}" src="${m.img}" alt=""></div>`:`<div class="b">${esc(m.t)}</div>`;
+    const q=m.quote?`<div class="quote-preview">${esc(m.quote.r==='me'?c.me:c.name)}：${esc(m.quote.t||'[图片]')}</div>`:'';
+    const body=m.img?`<div class="b st"><img class="${m.ph?'ph':''}" src="${m.img}" alt=""></div>`:`<div class="b">${q}${esc(m.t)}</div>`;
     const parts=[];
     if(c.ts==='each'&&m.at)parts.push(hm(m.at));
     if(me&&i===lastMe&&c.readOn)parts.push(m.read?'已读'+(c.ts!=='off'&&m.rat?' '+hm(m.rat):''):'已送达');
     const meta=parts.length?`<div class="mt">${parts.join(' · ')}</div>`:'';
     h+=`<div class="m ${me?'me':''}">${me?avatar(S.meAv,c.me):`<span class="pat">${avatar(S.av,c.name)}</span>`}<div class="col">${body}${meta}</div></div>`;
   });
-  if(typing())h+=`<div class="m">${avatar(S.av,c.name)}<div class="b typing"><span></span><span></span><span></span></div></div>`;
+  if(typing())h+=`<div class="m">${avatar(S.av,c.name)}<div class="b typing">对方正在输入中<span></span><span></span><span></span></div></div>`;
   box.innerHTML=h;
   if(nm||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
+}
+function messageActions(idx,node){
+  const m=S.msgs.filter(x=>x.r!=='s')[idx];if(!m)return;
+  document.querySelector('.msg-menu')?.remove();
+  const app=$('#app'),menu=document.createElement('div');menu.className='msg-menu';
+  menu.innerHTML='<button type="button" id="quoteMsg">引用</button><button type="button" id="copyMsg">复制</button>';
+  app.appendChild(menu);
+  const ar=node?.getBoundingClientRect(),ap=app.getBoundingClientRect();
+  if(ar){
+    const w=menu.offsetWidth,h=menu.offsetHeight;
+    let left=ar.left-ap.left+(ar.width-w)/2;
+    left=Math.max(8,Math.min(left,ap.width-w-8));
+    let top=ar.top-ap.top-h-9;
+    if(top<8)top=Math.min(ap.height-h-8,ar.bottom-ap.top+9);
+    menu.style.left=left+'px';menu.style.top=top+'px';
+    menu.style.setProperty('--arrow-x',Math.max(14,Math.min(w-22,ar.left-ap.left+ar.width/2-left-6))+'px');
+  }else{menu.style.left='50%';menu.style.top='50%';menu.style.transform='translate(-50%,-50%)'}
+  const close=()=>{menu.remove();document.removeEventListener('pointerdown',outside,true)};
+  const outside=e=>{if(!menu.contains(e.target))close()};
+  setTimeout(()=>document.addEventListener('pointerdown',outside,true),0);
+  menu.querySelector('#quoteMsg').onclick=()=>{
+    pendingQuote={r:m.r,t:m.t||'[图片]'};
+    const input=$('#in');if(input)input.focus();
+    close();toast('已引用，输入内容后发送');
+  };
+  menu.querySelector('#copyMsg').onclick=()=>{
+    const t=m.t||'';
+    const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制')}catch(e){toast('复制失败')}ta.remove()};
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('已复制'),fallback);else fallback();close();
+  };
 }
 function panel(){
   sheet(`<div class="row" style="margin-bottom:16px"><button class="btn" id="pt">拍一拍 ${esc(S.cfg.name)}</button><button class="btn ghost" id="ph">发送图片</button></div><div class="hint" style="margin-bottom:10px">我的表情</div>${S.st.me.length?`<div class="stg">${S.st.me.map((u,i)=>`<button data-i="${i}"><img src="${u}" alt=""></button>`).join('')}</div>`:'<div class="hint">还没有表情，去「字卡」页的「我的表情」添加</div>'}`,m=>{
@@ -298,7 +345,7 @@ function schedule(extra){
   if(!S.pending.some(p=>p.k==='read'))S.pending.push({k:'read',at:now+Math.max(800,Math.random()*.5*(rp.at-now))});
 }
 function sendMsg(o){S.msgs.push(Object.assign({r:'me',at:Date.now()},o));schedule();save();drawMsgs()}
-const send=v=>sendMsg({t:v});
+const send=v=>{sendMsg({t:v,quote:pendingQuote||undefined});pendingQuote=null;};
 function addTa(o){S.msgs.push(Object.assign({r:'ta',at:Date.now()},o));if(tab!=='chat')S.unread=true}
 function sysNote(t){S.msgs.push({r:'s',t,at:Date.now()});if(tab!=='chat')S.unread=true}
 function markRead(){S.msgs.forEach(m=>{if(m.r==='me'&&!m.read){m.read=true;m.rat=Date.now()}})}
@@ -307,8 +354,10 @@ function taSay(k,follow){
   if(st.length&&Math.random()*100<S.cfg.stPct){addTa({img:rnd(st)});return}
   const t=(k==='拍一拍'&&pick('拍一拍'))||stitch('字卡',S.cfg.ccMin,S.cfg.ccMax,SEP[S.cfg.cj]??'\n');
   if(!t){if(follow)sysNote('字卡库还是空的，先去添加几张吧');return}
-  addTa({t});
-  if(follow&&(S.cards.字卡||[]).length>1&&Math.random()<.3)S.pending.push({k:'msg2',at:Date.now()+1500+Math.random()*3500,g:false});
+  const prior=S.msgs.slice(-8).filter(m=>m.r==='me'&&m.t);
+  const quote=prior.length&&Math.random()*100<S.cfg.quotePct?{r:'me',t:rnd(prior).t}:undefined;
+  addTa({t,quote});
+  if(follow&&chatCardPool().length>1&&Math.random()<.3)S.pending.push({k:'msg2',at:Date.now()+1500+Math.random()*3500,g:false});
 }
 function pat(){
   const e=$('#hav .av');
@@ -337,11 +386,10 @@ function deliver(p){
   }
 }
 function proactive(){
-  taSay('字卡',false);
-  let t=Date.now();
+  let t=Date.now()+1800+Math.random()*2200;
+  S.pending.push({k:'pm',at:t});
   for(let i=1;i<rint(S.cfg.pcMin,S.cfg.pcMax);i++){t+=1500+Math.random()*3500;S.pending.push({k:'pm',at:t})}
   if(Math.random()*100<S.cfg.patPct)sysNote(`${S.cfg.name}拍了拍我${S.cfg.suffix}`);
-  if(S.cfg.mood&&Math.random()<.4){const k=Math.random()<.5?'状态':'心情',v=pick(k);if(v)S.cur[k]=v}
   S.nextP=Date.now()+nextPDelay();
 }
 function tick(){
@@ -350,6 +398,7 @@ function tick(){
   if(due.length){S.pending=S.pending.filter(p=>p.at>now);due.forEach(deliver);ch=true}
   if(S.cfg.pOn){if(!S.nextP){S.nextP=now+nextPDelay();ch=true}else if(now>=S.nextP){proactive();ch=true}}
   if(S.cfg.lOn){if(!S.nextL){S.nextL=now+nextLDelay();ch=true}else if(now>=S.nextL){letterDrop();S.nextL=now+nextLDelay();ch=true}}
+  if(S.cfg.mood){if(!S.nextMood){S.nextMood=now+rint(S.cfg.moodMin,S.cfg.moodMax)*60000;ch=true}else if(now>=S.nextMood){['状态','心情'].forEach(k=>{const v=pick(k);if(v)S.cur[k]=v});S.nextMood=now+rint(S.cfg.moodMin,S.cfg.moodMax)*60000;ch=true}}else S.nextMood=0;
   if(ch){
     save();renderNav();
     if(tab==='chat'){drawTags();drawMsgs()}
@@ -383,24 +432,54 @@ function vMail(){
 }
 
 function parseCards(t){
-  const K=['状态','心情','拍一拍'],o={},add=(k,v)=>{v=String(v||'').trim();k=K.includes(k)?k:'字卡';if(v)(o[k]=o[k]||[]).push(v)};
-  try{
-    const j=JSON.parse(t);
-    if(Array.isArray(j))j.forEach(x=>typeof x==='string'?add('字卡',x):add(x.type||x.类型||x.分类||'字卡',x.text||x.内容));
-    else Object.keys(j).forEach(k=>[].concat(j[k]).forEach(v=>add(k,typeof v==='object'?(v.text||v.内容):v)));
-    return o;
-  }catch(e){}
-  t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(状态|心情|拍一拍|回复|主动|来信|语录|字卡)\s*[:：|｜]\s*(.+)$/);m?add(m[1],m[2]):add('字卡',l)});
-  return o;
+  const out={},old=new Set(['回复','主动','来信','语录']);
+  const ignored=new Set(['version','timestamp','updatedat','createdat','id','name','description','config','settings','groupid']);
+  const add=(group,value)=>{
+    group=String(group||'字卡').trim()||'字卡';
+    if(old.has(group))group='字卡';
+    const vals=Array.isArray(value)?value:[value];
+    vals.forEach(v=>{if(typeof v==='string'||typeof v==='number'){const text=String(v).trim();if(text)(out[group]=out[group]||[]).push(text)}});
+  };
+  const walk=(node,group='字卡')=>{
+    if(node==null)return;
+    if(typeof node==='string'||typeof node==='number'){add(group,node);return}
+    if(Array.isArray(node)){node.forEach(v=>walk(v,group));return}
+    if(typeof node!=='object')return;
+    const textKeys=['text','内容','content','reply','message','value','textContent'];
+    const groupKeys=['group','groupName','分组','分类','category','type','类型'];
+    const textKey=textKeys.find(k=>typeof node[k]==='string'||typeof node[k]==='number');
+    if(textKey){const g=groupKeys.map(k=>node[k]).find(v=>typeof v==='string'&&v.trim())||group;add(g,node[textKey]);return}
+    const containerKeys=['cards','items','replies','data','contents','list','字卡','回复','主动','来信','语录'];
+    const keys=Object.keys(node).filter(k=>!ignored.has(k.toLowerCase()));
+    let found=false;
+    keys.forEach(k=>{
+      const v=node[k];
+      if(containerKeys.includes(k)||Array.isArray(v)) {walk(v,k==='data'||k==='items'||k==='cards'||k==='list'||k==='contents'||k==='replies' ? group : k);found=true;}
+      else if(v&&typeof v==='object'){walk(v,k);found=true;}
+      else if(typeof v==='string'||typeof v==='number'){add(k,v);found=true;}
+    });
+    if(!found&&typeof node.content==='string')add(group,node.content);
+  };
+  try{walk(JSON.parse(t));return out}catch(e){}
+  t.split(/\r?\n/).forEach(line=>{
+    const m=line.match(/^\s*([^:：|｜\n]{1,20})\s*[:：|｜]\s*(.+)$/);
+    if(m)add(m[1].trim(),m[2]);else add('字卡',line);
+  });
+  return out;
 }
+
 function mergeCards(o){
   let n=0;
   Object.keys(o).forEach(k=>{S.cards[k]=S.cards[k]||[];o[k].forEach(v=>{if(!S.cards[k].includes(v)){S.cards[k].push(v);n++}})});
   save();return n;
 }
 const chip=(k,l)=>`<button class="chip ${k===cat?'on':''}" data-k="${esc(k)}">${l}</button>`;
-function chipsHtml(){return Object.keys(S.cards).map(k=>chip(k,esc(k)+' '+S.cards[k].length)).join('')+chip('@me','我的表情 '+S.st.me.length)+chip('@ta',esc(S.cfg.name)+'的表情 '+S.st.ta.length)}
-function bindChips(){document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.k;vCards()})}
+function chipsHtml(){
+  const CORE=['状态','心情','拍一拍','字卡'];
+  const keys=[...CORE.filter(k=>S.cards[k]),...Object.keys(S.cards).filter(k=>!CORE.includes(k))];
+  return keys.map(k=>chip(k,esc(k)+' '+S.cards[k].length)).join('')+chip('@me','我的表情 '+S.st.me.length)+chip('@ta',esc(S.cfg.name)+'的表情 '+S.st.ta.length);
+}
+function bindChips(){document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.k;selectedCards.clear();vCards()})}
 function stImg(f){
   return new Promise(res=>{
     const r=new FileReader();
@@ -425,21 +504,76 @@ function vStickers(){
   $('#adst').onclick=()=>pickStickers(l=>{if(!l.length)return;arr.push(...l);save();toast('已添加 '+l.length+' 个表情');vStickers()});
   document.querySelectorAll('.stc .x').forEach(b=>b.onclick=()=>{arr.splice(b.dataset.i,1);save();vStickers()});
 }
+function moveSelectedCards(){
+  const source=S.cards[cat]||[];
+  const indices=[...selectedCards].filter(i=>i>=0&&i<source.length).sort((a,b)=>a-b);
+  if(!indices.length){toast('请先选择字卡');return}
+  const opts=Object.keys(S.cards).filter(k=>k!==cat);
+  sheet(`<h2 class="serif" style="font-size:18px;margin-bottom:10px">移动 ${indices.length} 张字卡</h2><label class="hint">目标分组</label><select class="plain" id="dest">${opts.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}<option value="__new">＋新建分组</option></select><input class="plain" id="destNew" maxlength="12" placeholder="输入新分组名称" style="display:none;margin-top:10px"><div class="row" style="margin-top:14px"><button class="btn" id="ok">移动</button></div>`,m=>{
+    const sel=m.querySelector('#dest'),inp=m.querySelector('#destNew');
+    sel.onchange=()=>inp.style.display=sel.value==='__new'?'block':'none';
+    m.querySelector('#ok').onclick=()=>{
+      let dest=sel.value;
+      if(dest==='__new'){dest=inp.value.trim();if(!dest){toast('请输入分组名称');return}if(dest[0]==='@'){toast('分组名不能以 @ 开头');return}if(S.cards[dest]&&dest!==cat){toast('这个分组已经存在');return}S.cards[dest]=S.cards[dest]||[]}
+      if(!dest){toast('请先创建目标分组');return}
+      const moving=indices.map(i=>source[i]);
+      moving.forEach(v=>{if(!S.cards[dest].includes(v))S.cards[dest].push(v)});
+      indices.slice().reverse().forEach(i=>source.splice(i,1));
+      selectedCards.clear();save();m.remove();toast('已移动 '+moving.length+' 张字卡');vCards();
+    };
+  });
+}
 function vCards(){
-  const ks=Object.keys(S.cards);if(cat[0]!=='@'&&!ks.includes(cat))cat=ks[0];
+  const CORE=['状态','心情','拍一拍','字卡'];
+  const ks=Object.keys(S.cards);if(cat[0]!=='@'&&!ks.includes(cat))cat=ks[0]||'字卡';
   if(cat[0]==='@')return vStickers();
   const list=S.cards[cat]||[];
-  $('#view').innerHTML=`<div class="page"><h2 class="serif">字卡库</h2><div class="sub">${esc(CATS[cat]||'自定义分类')}</div>
+  const canDel=!CORE.includes(cat);
+  $('#view').innerHTML=`<div class="page"><h2 class="serif">字卡库</h2><div class="sub">${esc(CATS[cat]||'自定义分类')} · 自定义分组中的字卡也会参与聊天抽取</div>
   <div class="chips">${chipsHtml()}</div>
   <div class="row" style="margin-bottom:14px"><button class="btn" id="imf">导入文件</button><button class="btn ghost" id="imp">粘贴导入</button><button class="btn ghost" id="exp">导出</button></div>
-  <div class="row" style="margin-bottom:18px;flex-wrap:nowrap"><input class="plain" id="nc" placeholder="添加一张「${esc(cat)}」字卡"><button class="btn ghost" id="ad" style="flex:none">添加</button></div>
-  <div>${list.map((t,i)=>`<div class="card"><p>${esc(t)}</p><button class="x" data-i="${i}">✕</button></div>`).join('')||'<div class="empty">这个分类还没有字卡</div>'}</div></div>`;
+  <div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><input class="plain" id="nc" placeholder="添加一张「${esc(cat)}」字卡"><button class="btn ghost" id="ad" style="flex:none">添加</button></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn ghost" id="bat">批量添加</button>${canDel?'<button class="btn ghost" id="delg">删除此分组</button>':''}<button class="btn ghost" id="newg">新建分组</button></div>
+  <div class="row" style="margin-bottom:12px"><input class="plain" id="cardSearch" placeholder="搜索字卡内容…"></div>
+  <div id="searchResults"></div><div class="row" style="margin-bottom:12px"><label class="hint" style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="selall"> 全选</label><button class="btn ghost" id="moveSel">移动所选分组（${selectedCards.size}）</button><button class="btn ghost" id="clearSel">取消选择</button></div>
+  <div id="cardList">${list.map((t,i)=>`<div class="card" data-card-text="${esc(t.toLowerCase())}"><input type="checkbox" class="card-select" data-i="${i}" ${selectedCards.has(i)?'checked':''} style="width:17px;height:17px;flex:none;margin-top:4px"><p>${esc(t)}</p><button class="x" data-i="${i}">✕</button></div>`).join('')||'<div class="empty">这个分类还没有字卡</div>'}</div></div>`;
+  $('#cardSearch').oninput=()=>{const q=$('#cardSearch').value.trim().toLowerCase(),res=$('#searchResults'),listBox=$('#cardList');if(!q){res.innerHTML='';listBox.style.display='block';return;}listBox.style.display='none';const hits=Object.entries(S.cards).flatMap(([g,a])=>(Array.isArray(a)?a:[]).map((t,i)=>({g,t,i}))).filter(x=>String(x.t).toLowerCase().includes(q));res.innerHTML=hits.length?hits.map(x=>`<button class="card" data-group="${esc(x.g)}" style="width:100%;text-align:left"><span class="hint">${esc(x.g)}</span><p>${esc(x.t)}</p></button>`).join(''):'<div class="empty">没有找到匹配的字卡</div>';res.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{cat=el.dataset.group;selectedCards.clear();vCards();});};
   bindChips();
-  document.querySelectorAll('.x').forEach(b=>b.onclick=()=>{S.cards[cat].splice(b.dataset.i,1);save();vCards()});
+  document.querySelectorAll('.card-select').forEach(b=>b.onchange=()=>{const i=+b.dataset.i;b.checked?selectedCards.add(i):selectedCards.delete(i);$('#moveSel').textContent='移动所选分组（'+selectedCards.size+'）'});
+  $('#selall').onchange=()=>{selectedCards.clear();if($('#selall').checked)list.forEach((_,i)=>selectedCards.add(i));vCards()};
+  $('#clearSel').onclick=()=>{selectedCards.clear();vCards()};
+  $('#moveSel').onclick=()=>moveSelectedCards();
+  document.querySelectorAll('.x').forEach(b=>b.onclick=()=>{S.cards[cat].splice(b.dataset.i,1);selectedCards.clear();save();vCards()});
   const add=()=>{const v=$('#nc').value.trim();if(v){mergeCards({[cat]:[v]});vCards()}};
   $('#ad').onclick=add;$('#nc').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)add()};
+  $('#bat').onclick=()=>sheet(`<h2 class="serif" style="font-size:18px;margin-bottom:6px">批量添加到「${esc(cat)}」</h2><div class="hint" style="margin-bottom:10px">每行一张字卡，空行会自动跳过</div><textarea id="tx" style="min-height:180px"></textarea><div class="row" style="margin-top:14px"><button class="btn" id="ok">添加</button></div>`,m=>{
+    m.querySelector('#ok').onclick=()=>{
+      const lines=m.querySelector('#tx').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      if(!lines.length)return;
+      const n=mergeCards({[cat]:lines});
+      m.remove();toast('已添加 '+n+' 张字卡');vCards();
+    };
+  });
+  if(canDel)$('#delg').onclick=()=>{
+    if(!confirm(`确定删除分组「${cat}」及其全部字卡？`))return;
+    delete S.cards[cat];
+    if(S.used)delete S.used[cat];
+    cat=Object.keys(S.cards)[0]||'字卡';
+    if(!S.cards[cat])S.cards[cat]=[];
+    save();toast('已删除分组');vCards();
+  };
+  $('#newg').onclick=()=>sheet(`<h2 class="serif" style="font-size:18px;margin-bottom:6px">新建分组</h2><div class="hint" style="margin-bottom:10px">分组名最多 12 个字，会立刻出现在上方标签里</div><input class="plain" id="gn" placeholder="例如：日常、晚安、梗" maxlength="12"><div class="row" style="margin-top:14px"><button class="btn" id="ok">创建</button></div>`,m=>{
+    m.querySelector('#ok').onclick=()=>{
+      const name=m.querySelector('#gn').value.trim();
+      if(!name)return;
+      if(S.cards[name]){toast('这个分组已经存在');return}
+      if(name[0]==='@'){toast('分组名不能以 @ 开头');return}
+      S.cards[name]=[];
+      cat=name;save();m.remove();toast('已创建分组');vCards();
+    };
+  });
   $('#imf').onclick=()=>pickText(t=>{toast('已导入 '+mergeCards(parseCards(t))+' 张字卡');vCards()});
-  $('#imp').onclick=()=>sheet(`<h2 class="serif" style="font-size:18px;margin-bottom:6px">粘贴导入</h2><div class="hint" style="margin-bottom:10px">支持 JSON（{"状态":[…],"心情":[…],"拍一拍":[…],"字卡":[…]}），或每行写成「状态：内容」「心情：内容」「拍一拍：内容」，其余都归入字卡</div><textarea id="tx"></textarea><div class="row" style="margin-top:14px"><button class="btn" id="ok">导入</button></div>`,m=>{
+  $('#imp').onclick=()=>sheet(`<h2 class="serif" style="font-size:18px;margin-bottom:6px">粘贴导入</h2><div class="hint" style="margin-bottom:10px">支持 JSON（{"状态":[…],"心情":[…],"自定义分组":[…],"字卡":[…]}），键名会自动变成分组；或每行写成「分组名：内容」，没有前缀的行归入字卡</div><textarea id="tx"></textarea><div class="row" style="margin-top:14px"><button class="btn" id="ok">导入</button></div>`,m=>{
     m.querySelector('#ok').onclick=()=>{const n=mergeCards(parseCards(m.querySelector('#tx').value));m.remove();toast('已导入 '+n+' 张字卡');vCards()};
   });
   $('#exp').onclick=()=>{
@@ -466,13 +600,13 @@ function vSet(){
   <div class="g"><h3>头像与称呼</h3>
   <div class="row" style="gap:22px;margin:12px 0 0"><button id="a1" style="text-align:center"><div class="avw">${avatar(S.av,c.name)}</div><div class="hint">Ta 的头像</div></button><button id="a2" style="text-align:center"><div class="avw">${avatar(S.meAv,c.me)}</div><div class="hint">我的头像</div></button></div>
   <div class="pair"><div><label>Ta 的名字</label><input type="text" data-c="name" value="${esc(c.name)}"></div><div><label>我的称呼</label><input type="text" data-c="me" value="${esc(c.me)}"></div></div></div>
-  <div class="g"><h3>回复节奏</h3><div class="pair">${num('rMin','最快（秒）')}${num('rMax','最慢（分钟）')}</div><div class="hint" style="margin-top:8px">你发出消息后，他会在这个区间内随机时间回复</div></div>
-  <div class="g"><h3>主动发消息</h3>${sw('pOn','让他主动找我')}<div class="pair">${num('pMin','最短间隔（秒）')}${num('pMax','最长间隔（分钟）')}</div><div class="pair">${num('pcMin','每次最少发（条）',1,1,10)}${num('pcMax','每次最多发（条）',1,1,10)}</div>${sw('mood','主动时偶尔更换状态和心情')}</div>
+  <div class="g"><h3>回复节奏</h3><div class="pair">${num('rMin','最快（秒）')}${num('rMax','最慢（秒）')}</div><div class="hint" style="margin-top:8px">你发出消息后，他会在这个区间内随机时间回复</div></div>
+  <div class="g"><h3>主动发消息</h3>${sw('pOn','让他主动找我')}<div class="pair">${num('pMin','最短间隔（秒）')}${num('pMax','最长间隔（分钟）')}</div><div class="pair">${num('pcMin','每次最少发（条）',1,1,10)}${num('pcMax','每次最多发（条）',1,1,10)}</div>${sw('mood','自动随机更换状态和心情')}<div class="pair">${num('moodMin','最短更换间隔（分钟）',5,1,180)}${num('moodMax','最长更换间隔（分钟）',5,1,180)}</div><div class="hint">开启后，会在设定区间内随机更换状态和心情。</div></div>
   <div class="g"><h3>来信</h3>${sw('lOn','让他不定时寄信')}<div class="pair">${num('lMin','最短间隔（小时）',0,.5)}${num('lMax','最长间隔（小时）',0,.5)}</div>
   <div class="pair">${num('lrMin','回我的信最快（分钟）')}${num('lrMax','回我的信最慢（分钟）')}</div>
   <div class="pair">${num('lnMin','每封信最少（条）',1,1,10)}${num('lnMax','每封信最多（条）',1,1,10)}</div><div class="hint" style="margin-top:8px">每封信由几条字卡拼成，主动来信和回我的信共用这个条数</div></div>
   <div class="g"><h3>拼字卡</h3><div class="pair">${num('ccMin','每条消息最少拼（张）',1,1,10)}${num('ccMax','每条消息最多拼（张）',1,1,10)}</div><label>拼接方式</label><select data-c="cj"><option value="nl" ${c.cj==='nl'?'selected':''}>每张换一行</option><option value="sp" ${c.cj==='sp'?'selected':''}>用空格连起来</option><option value="no" ${c.cj==='no'?'selected':''}>直接连在一起</option></select><div class="hint" style="margin-top:8px">他的每条回复和主动消息，会由这么多张字卡拼成一条消息发给你，设成 1 就是只用一张</div></div>
-  <div class="g"><h3>聊天显示</h3><label>时间戳</label><select data-c="ts"><option value="each" ${c.ts==='each'?'selected':''}>每条消息都显示</option><option value="gap" ${c.ts==='gap'?'selected':''}>间隔较久时显示</option><option value="off" ${c.ts==='off'?'selected':''}>不显示</option></select>${sw('readOn','显示已读标识')}<div class="pair">${num('ghost','已读不回概率（%）',0,1,100)}${num('stPct','他发表情的概率（%）',0,1,100)}</div><div class="pair">${num('patPct','他拍一拍的概率（%）',0,1,100)}<div></div></div><label>拍一拍后缀</label><input type="text" data-c="suffix" value="${esc(c.suffix)}"></div>
+  <div class="g"><h3>聊天显示</h3><label>时间戳</label><select data-c="ts"><option value="each" ${c.ts==='each'?'selected':''}>每条消息都显示</option><option value="gap" ${c.ts==='gap'?'selected':''}>间隔较久时显示</option><option value="off" ${c.ts==='off'?'selected':''}>不显示</option></select>${sw('readOn','显示已读标识')}<div class="pair">${num('ghost','已读不回概率（%）',0,1,100)}${num('stPct','他发表情的概率（%）',0,1,100)}</div><div class="pair">${num('quotePct','他引用我消息的概率（%）',0,1,100)}<div></div></div><div class="pair">${num('patPct','他拍一拍的概率（%）',0,1,100)}<div></div></div><label>拍一拍后缀</label><input type="text" data-c="suffix" value="${esc(c.suffix)}"></div>
   <div class="g"><h3>安装</h3>${standalone()?'<div class="hint" style="margin-top:12px">已经在桌面应用里运行</div>':`<div class="row" style="margin-top:12px">${dip?'<button class="btn" id="ins">安装到桌面</button>':''}</div><div class="hint" style="margin-top:8px">${dip?'点上面的按钮，就会像普通应用一样出现在桌面上':'用 Chrome 打开网站后，在菜单里选「安装应用」或「添加到主屏幕」；iPhone 请用 Safari，点分享，再选「添加到主屏幕」'}</div>`}</div>
   <div class="g"><h3>数据</h3><div class="row" style="margin-top:12px"><button class="btn ghost" id="ex">导出全部数据</button><button class="btn ghost" id="im">导入备份</button></div></div>
   <div class="g"><h3>聊天记录</h3><div class="row" style="margin-top:12px"><button class="btn ghost" id="cm">清空聊天</button></div></div>
@@ -488,6 +622,7 @@ function vSet(){
     else v=k==='suffix'?e.value.trim():(e.value.trim()||(k==='name'?'Ta':'我'));
     S.cfg[k]=v;
     if(k==='pOn'||k==='pMin'||k==='pMax')S.nextP=0;
+    if(k==='mood'||k==='moodMin'||k==='moodMax')S.nextMood=0;
     if(k==='lOn'||k==='lMin'||k==='lMax')S.nextL=0;
     save();toast('已保存');
   });
