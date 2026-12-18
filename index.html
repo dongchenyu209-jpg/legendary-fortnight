@@ -165,6 +165,25 @@ h2{margin:0 0 4px;font-size:21px;font-weight:500;letter-spacing:.22em}
 .qz-time i{font-style:normal}
 .sheet .qz .qz-time input{width:52px;text-align:center;padding:4px 0;border-radius:99px;background:rgba(127,149,174,.13);color:var(--ink)}
 .qz-send{display:block;width:100%;padding:13px;border-radius:99px;background:var(--ink);color:#fff;letter-spacing:.24em;font-size:14px}
+.mcards{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.m.me .mcards{justify-content:flex-end}
+.mcard{display:inline-flex;align-items:baseline;gap:4px;font-size:11px;line-height:1.5;padding:1px 8px;border-radius:9px;background:rgba(127,149,174,.16);color:#546479}
+.mcard b{font-weight:400;font-size:9.5px;opacity:.62}
+.vwp{display:flex;align-items:center;gap:6px;margin:8px auto 0;padding:3px 12px;border:1px solid rgba(255,255,255,.8);border-radius:99px;font-size:11.5px;letter-spacing:.08em;color:#546479;background:rgba(255,255,255,.55)}
+.vwp span{opacity:.6}
+.bar input:disabled,.bar button:disabled{opacity:.45}
+.garble{font-family:SFMono-Regular,Menlo,Consolas,monospace;color:#8a9099;letter-spacing:1px;filter:blur(.25px);animation:jitter 2.6s infinite steps(1)}
+@keyframes jitter{0%,92%{transform:translateX(0)}93%{transform:translateX(-1px)}95%{transform:translateX(1px)}97%{transform:translateX(-.5px)}100%{transform:translateX(0)}}
+.m .b.lost{position:relative;background:rgba(120,126,136,.1);border:1px dashed rgba(120,126,136,.38);box-shadow:none;animation:torn 5.2s infinite}
+.b.lost::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(140,148,160,.09) 0 1px,transparent 1px 3px);animation:scanmove 3.4s linear infinite}
+@keyframes scanmove{0%{background-position-y:0}100%{background-position-y:12px}}
+@keyframes torn{0%,88%,100%{transform:translateX(0)}90%{transform:translateX(-1.5px)}92%{transform:translateX(1px)}94%{transform:translateX(-.5px)}}
+.gapline{font-size:9px;color:#8c929b;letter-spacing:2px;opacity:.8;margin-top:4px}
+.b.dvb{position:relative}
+.delivtag{position:absolute;left:9px;top:-8px;font-size:9px;line-height:1.5;letter-spacing:1.6px;color:#31363d;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.05);padding:0 6px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12);pointer-events:none;z-index:2}
+.m.me .delivtag{left:auto;right:9px}
+#edgeflash{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:0;transition:opacity .55s;box-shadow:inset 0 0 44px 9px rgba(190,198,210,.55)}
+#edgeflash.on{opacity:1;transition:opacity .05s}
 </style>
 </head>
 <body>
@@ -183,7 +202,7 @@ set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circ
 const TABS=[['chat','聊天'],['mail','来信'],['cards','字卡'],['set','设置']];
 const CATS={状态:'显示在聊天页头像下方',心情:'显示在聊天页头像下方',拍一拍:'你拍一拍他之后，他从这里随机回一条（没有则用字卡）',字卡:'回复、主动发来的话和来信，都从这里随机抽'};
 const BGS=['linear-gradient(180deg,#f3f6fa,#e0e7ef)','linear-gradient(160deg,#e1e9f2,#c5d3e4 60%,#b4c3d8)','radial-gradient(circle at 25% 10%,#f8fafd,#d2dae6 72%)','linear-gradient(200deg,#e8ebf1,#cbcedb 60%,#b9bdcf)','linear-gradient(180deg,#dde9ec,#bfd0d6)','linear-gradient(180deg,#323c4a,#1f2732)','linear-gradient(180deg,#f1f1f4,#e2e4ea)','linear-gradient(170deg,#e9edf3,#d8e0ea 50%,#c4cfde)'];
-const def=()=>({cfg:{name:'Ta',me:'我',rMin:3,rMax:300,rUnit:'seconds',rcMax:2,qMin:3,qMax:8,pOn:true,pMin:120,pMax:60,lOn:true,lMin:6,lMax:36,mood:true,moodMin:5,moodMax:180,quotePct:25,ghost:10,stPct:25,ts:'gap',readOn:true,suffix:'的小脑袋',patPct:12,lrMin:5,lrMax:120,lnMin:2,lnMax:4,pcMin:1,pcMax:2,ccMin:1,ccMax:2,cj:'nl',messageNotify:false},st:{me:[],ta:[]},av:'',meAv:'',bg:0,bgImg:'',callBg:'',msgs:[],letters:[],cards:{状态:[],心情:[],拍一拍:[],字卡:[]},cur:{状态:'',心情:''},used:{},pending:[],nextP:0,nextL:0,nextMood:0,unread:false,replyState:'',quiz:''});
+const def=()=>({cfg:{name:'Ta',me:'我',rMin:3,rMax:300,rUnit:'seconds',rcMax:2,intent:'full',loss:'on',qMin:3,qMax:8,pOn:true,pMin:120,pMax:60,lOn:true,lMin:6,lMax:36,mood:true,moodMin:5,moodMax:180,quotePct:25,ghost:10,stPct:25,ts:'gap',readOn:true,suffix:'的小脑袋',patPct:12,lrMin:5,lrMax:120,lnMin:2,lnMax:4,pcMin:1,pcMax:2,ccMin:1,ccMax:2,cj:'nl',messageNotify:false},st:{me:[],ta:[]},av:'',meAv:'',bg:0,bgImg:'',callBg:'',msgs:[],letters:[],cards:{状态:[],心情:[],拍一拍:[],字卡:[]},cur:{状态:'',心情:''},used:{},pending:[],nextP:0,nextL:0,nextMood:0,unread:false,replyState:'',quiz:'',view:'her'});
 function normCards(c){
   const o=Object.assign(def().cards,c||{});
   ['回复','主动','来信','语录'].forEach(k=>{
@@ -277,14 +296,16 @@ function pickText(cb){
 const bgCss=()=>S.bgImg?`linear-gradient(rgba(236,241,246,.14),rgba(236,241,246,.14)),url(${S.bgImg})`:BGS[S.bg]||BGS[0];
 
 function vChat(){
-  const c=S.cfg;
+  const c=S.cfg;const vh=S.view==='him';
   $('#view').innerHTML=`<div class="cv ${!S.bgImg&&S.bg===5?'dk':''}" style="background:${bgCss()};background-size:cover;background-position:center">
   <div class="head"><button class="bgb" id="call-open" style="right:auto;left:14px" aria-label="视频通话"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="bgb" id="bgb"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button>
-  <div id="hav">${avatar(S.av,c.name)}</div><h1 class="serif">${esc(c.name)}</h1>
-  <div class="tags"><button class="tag" data-k="状态"></button><button class="tag" data-k="心情"></button></div></div>
+  <div id="hav">${vh?avatar(S.meAv,c.me):avatar(S.av,c.name)}</div><h1 class="serif">${esc(vh?c.me:c.name)}</h1>
+  <div class="tags"><button class="tag" data-k="状态"></button><button class="tag" data-k="心情"></button></div><button class="vwp" id="vw">${vh?'梦角视角':'梦女视角'}<span>⇄</span></button></div>
   <div id="msgs"></div>
   <div class="bar"><button class="plus" id="pl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.4 2 2.1 3.5 2.1s2.6-.7 3.5-2.1"/><circle cx="9" cy="10" r=".7"/><circle cx="15" cy="10" r=".7"/></svg></button><input id="in" placeholder="说点什么吧" autocomplete="off"><button class="send" id="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>`;
-  $('#hav').onclick=()=>pickImg(256,d=>{S.av=d;save();render()});
+  $('#hav').onclick=()=>pickImg(256,d=>{S[vh?'meAv':'av']=d;save();render()});
+  $('#vw').onclick=()=>{S.view=vh?'her':'him';save();render();if(!vh)viewFlash()};
+  if(vh){$('#in').disabled=true;$('#in').placeholder='梦角视角只能看，不能发';$('#send').disabled=true;$('#pl').disabled=true}
   $('#bgb').onclick=bgSheet;
   $('#call-open').onclick=()=>openVideoCall(false);
   $('#pl').onclick=panel;
@@ -303,7 +324,7 @@ function vChat(){
   drawTags();drawMsgs();
   if(!callIncomingTimer&&!$('#call-screen'))scheduleIncomingCall();
   requestWakeLock();
-  const go=()=>{const v=$('#in').value.trim();if(v){$('#in').value='';send(v)}};
+  const go=()=>{if(vh)return;const v=$('#in').value.trim();if(v){$('#in').value='';send(v)}};
   $('#send').onclick=go;$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go()};
 }
 let callTimer=null,callDecisionTimer=null,callIncomingTimer=null,callStarted=0,callConnected=false,callMuted=false,callCameraOff=false,callAvatarSwapped=false,callWakeLock=null;
@@ -394,7 +415,7 @@ function drawMsgs(){
   const box=$('#msgs');if(!box)return;
   const nm=box.scrollHeight-box.scrollTop-box.clientHeight<80;
   if(!S.msgs.length&&!typing()&&S.replyState!=='ghost'){box.innerHTML='';return}
-  const c=S.cfg;let h='',prev=0,pd='',lastMe=-1;
+  const c=S.cfg,him=S.view==='him';let h='',prev=0,pd='',lastMe=-1,fresh=false;
   S.msgs.forEach((m,i)=>{if(m.r==='me')lastMe=i});
   S.msgs.forEach((m,i)=>{
     if(m.at){
@@ -403,17 +424,22 @@ function drawMsgs(){
       pd=d;prev=m.at;
     }
     if(m.r==='s'){h+=`<div class="sn">${esc(m.t)}</div>`;return}
-    const me=m.r==='me';
+    const me=m.r==='me',right=him?!me:me;
     const q=m.quote?`<div class="quote-preview">${esc(m.quote.r==='me'?c.me:c.name)}：${esc(m.quote.t||'[图片]')}</div>`:'';
-    const body=m.img?`<div class="b st"><img class="${m.ph?'ph':''}" src="${m.img}" alt=""></div>`:`<div class="b">${q}${esc(m.t)}</div>`;
+    const dv=me&&!m.img&&m.dv&&m.dv!=='full'?m.dv:'',lostHim=him&&dv==='lost';
+    const tag=!him&&dv?`<span class="delivtag">${DV_LABEL[dv]}</span>`:'';
+    const body=m.img?`<div class="b st"><img class="${m.ph?'ph':''}" src="${m.img}" alt=""></div>`:`<div class="b${dv?' dvb':''}${lostHim?' lost':''}">${tag}${q}${lossBody(m,him)}</div>`;
+    if(lostHim&&!flashed.has(m.at)){flashed.add(m.at);fresh=true}
     const parts=[];
-    if(c.ts==='each'&&m.at)parts.push(hm(m.at));
-    if(me&&i===lastMe&&c.readOn)parts.push(m.read?'已读'+(c.ts!=='off'&&m.rat?' '+hm(m.rat):''):'已送达');
+    if(c.ts==='each'&&m.at&&!lostHim)parts.push(hm(m.at));
+    if(!him&&me&&i===lastMe&&c.readOn)parts.push(m.read?'已读'+(c.ts!=='off'&&m.rat?' '+hm(m.rat):''):'已送达');
     const meta=parts.length?`<div class="mt">${parts.join(' · ')}</div>`:'';
-    h+=`<div class="m ${me?'me':''}">${me?avatar(S.meAv,c.me):`<span class="pat">${avatar(S.av,c.name)}</span>`}<div class="col">${body}${meta}</div></div>`;
+    const chips=!me&&m.cards&&m.cards.length&&c.intent!=='off'?`<div class="mcards">${m.cards.map(x=>`<span class="mcard"><b>${esc(x.k)}</b>${esc(x.t)}</span>`).join('')}</div>`:'';
+    h+=`<div class="m ${right?'me':''}">${me?avatar(S.meAv,c.me):`<span class="pat">${avatar(S.av,c.name)}</span>`}<div class="col">${body}${chips}${meta}</div></div>`;
   });
   if(typing())h+=`<div class="m">${avatar(S.av,c.name)}<div class="b typing">对方正在输入中<span></span><span></span><span></span></div></div>`;else if(S.replyState==='ghost')h+=`<div class="sn" style="align-self:flex-end;margin-right:8px">已读不回</div>`;
   box.innerHTML=h;
+  if(fresh)setTimeout(edgeFlash,120);
   if(nm||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
 }
 function messageActions(idx,node){
@@ -478,9 +504,80 @@ function schedule(extra){
   if(!rp){rp=Object.assign({k:'msg',at:now+replyDelay(),g:Math.random()*100<S.cfg.ghost},extra||{});S.pending.push(rp)}
   if(!S.pending.some(p=>p.k==='read'))S.pending.push({k:'read',at:now+Math.max(800,Math.random()*.5*(rp.at-now))});
 }
-function sendMsg(o){S.replyState='waiting';S.msgs.push(Object.assign({r:'me',at:Date.now()},o));schedule();save();drawMsgs()}
+function sendMsg(o){S.replyState='waiting';S.msgs.push(withLoss(Object.assign({r:'me',at:Date.now()},o)));schedule();save();drawMsgs()}
 const send=v=>{sendMsg({t:v,quote:pendingQuote||undefined});pendingQuote=null;};
-function addTa(o){const msg=Object.assign({r:'ta',at:Date.now()},o);S.msgs.push(msg);if(tab!=='chat')S.unread=true;showMessageNotification(msg)}
+const INTENT_DEF={mood:['开心','平静','有点累','有点担心','害羞','想你了','无奈','认真'],intent:['想靠近你','想让你安心','想听你说话','想逗你笑','想关心你','想把话说软一点','想把心意藏一下','只是想回应你']};
+const intentList=k=>{const v=S.intents&&S.intents[k];return v&&v.length?v:INTENT_DEF[k]};
+function drawIntent(){
+  const out=[];
+  if(S.cfg.intent==='rand'&&Math.random()>.6)return out;
+  out.push({k:'情绪',t:rnd(intentList('mood'))},{k:'意图',t:rnd(intentList('intent'))});
+  return out;
+}
+const NOISE="▓▒░█▚▞◘◙⌧⌫⍰ᛒᚱᛗ⟟‡∷≋⌁▤▥◈◇⟁⌬ﾊﾋﾌﾍﾎ";
+const GARBLE_TS=["0▓:⅞▓","▓▓:▓▓","23:5▚","--:--","０▓:▓○"];
+const MISHEAR = {
+  "想他":["你今天是不是很闲","……你是想让我先说想你吧","嗯，知道了","我也想你——这句我替你说了"],
+  "日常":["哦，所以呢","你在跟我汇报吗","嗯，吃过了","这个不用告诉我"],
+  "情绪":["你又怎么了","这种事你自己能处理","别想太多","所以你想让我做什么"],
+  "脾气":["那就别理了","随便你","我什么时候不忙了","你每次都这样"],
+  "撒娇":["别撒娇","多大了","你自己玩去","嗯"],
+  "深夜":["睡吧","明天还要早起","别熬夜了","哦"],
+  "道歉":["知道了","不用","下次注意","嗯"],
+  "通用":["？","什么意思","你说什么","没看懂"]
+};
+const TAG_RULES = [
+  ["想他",["想你","想我","梦见","陪我","在干嘛","找我","想见"]],
+  ["情绪",["难过","累","哭","害怕","烦","不开心","压力","委屈","闷","心口"]],
+  ["脾气",["不理","算了","生气","讨厌","凭什么","无语","哼","烦死","记着"]],
+  ["撒娇",["抱","亲","哄","夸","嘛","好不好","必须","不管"]],
+  ["深夜",["睡","失眠","凌晨","三点","困","梦"]],
+  ["道歉",["对不起","抱歉","不该","原谅","我错"]],
+  ["日常",["吃了","吃饭","下雨","天气","洗澡","上班","下班","买了","睡衣"]]
+];
+function detectTag(t){for(const r of TAG_RULES)if(r[1].some(k=>t.includes(k)))return r[0];return'通用'}
+const noiseCh=()=>NOISE[Math.floor(Math.random()*NOISE.length)];
+function cutText(t){const a=[...String(t||'')];if(!a.length)return'…';return a.slice(0,Math.max(1,Math.ceil(a.length*.55))).join('')+'…'}
+function garbleText(t){return [...t].map(ch=>Math.random()<.5?noiseCh():ch).join('')}
+function partialText(t){const a=[...t],keep=Math.ceil(a.length*.62);let out='';for(let i=0;i<keep;i++){out+=Math.random()<.28?noiseCh():a[i];if(Math.random()<.06)out+=noiseCh()}return out}
+const DV=['full','distorted','partial','lost','cut'],DV_LABEL={distorted:'扭曲',partial:'碎片',lost:'丢失',cut:'残缺'};
+function withLoss(m){
+  if(m.img||!m.t||S.cfg.loss==='off')return m;
+  const dv=Math.random()<.36?'full':rnd(DV.slice(1));
+  m.dv=dv;
+  m.sh=dv==='distorted'?rnd(MISHEAR[detectTag(m.t)]||MISHEAR['通用']):dv==='partial'?partialText(m.t):dv==='lost'?garbleText(m.t):dv==='cut'?cutText(m.t):m.t;
+  m.gi=Math.floor(Math.random()*GARBLE_TS.length);
+  return m;
+}
+function lossBody(m,him){
+  if(!him||!m.dv||m.dv==='full')return esc(m.t);
+  if(m.dv==='lost')return `<span class="garble">${esc(m.sh)}</span><div class="gapline">${GARBLE_TS[m.gi||0]} · 时间戳不可读</div>`;
+  if(m.dv==='partial')return `<span class="garble" style="filter:blur(.15px)">${esc(m.sh)}</span>`;
+  if(m.dv==='cut')return `<span class="garble" style="opacity:.8">${esc(m.sh)}</span>`;
+  return esc(m.sh);
+}
+const flashed=new Set();
+function edgeFlash(){
+  let d=document.getElementById('edgeflash');
+  if(!d){d=document.createElement('div');d.id='edgeflash';document.body.appendChild(d)}
+  d.classList.add('on');
+  setTimeout(()=>d.classList.remove('on'),140);
+}
+function viewFlash(){
+  for(let i=0;i<3;i++){
+    const d=document.createElement('div');
+    d.style.cssText=`position:fixed;left:0;right:0;top:${Math.random()*100}%;height:${2+Math.random()*9}px;z-index:80;pointer-events:none;background:rgba(190,198,210,.42);opacity:1;transition:opacity .28s;transform:translateX(${(Math.random()*10-5).toFixed(1)}px)`;
+    document.body.appendChild(d);
+    requestAnimationFrame(()=>{d.style.opacity='0'});
+    setTimeout(()=>d.remove(),320);
+  }
+  const f=document.createElement('div');
+  f.style.cssText='position:fixed;inset:0;z-index:79;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(150,158,170,.18) 0 2px,transparent 2px 5px);opacity:1;transition:opacity .42s';
+  document.body.appendChild(f);
+  requestAnimationFrame(()=>{f.style.opacity='0'});
+  setTimeout(()=>f.remove(),470);
+}
+function addTa(o){const msg=Object.assign({r:'ta',at:Date.now()},o);if(!msg.cards&&!msg.img&&S.cfg.intent!=='off')msg.cards=drawIntent();S.msgs.push(msg);if(tab!=='chat')S.unread=true;showMessageNotification(msg)}
 function sysNote(t){S.msgs.push({r:'s',t,at:Date.now()});if(tab!=='chat')S.unread=true}
 function markRead(){S.msgs.forEach(m=>{if(m.r==='me'&&!m.read){m.read=true;m.rat=Date.now()}})}
 function taSay(k,first){
@@ -840,7 +937,8 @@ function vSet(){
   <div class="pair">${num('lrMin','回我的信最快（分钟）')}${num('lrMax','回我的信最慢（分钟）')}</div>
   <div class="pair">${num('lnMin','每封信最少（条）',1,1,10)}${num('lnMax','每封信最多（条）',1,1,10)}</div><div class="hint" style="margin-top:8px">每封信由几条字卡拼成，主动来信和回我的信共用这个条数</div></div>
   <div class="g"><h3>拼字卡</h3><div class="pair">${num('ccMin','每条消息最少拼（张）',1,1,10)}${num('ccMax','每条消息最多拼（张）',1,1,10)}</div><label>拼接方式</label><select data-c="cj"><option value="nl" ${c.cj==='nl'?'selected':''}>每张换一行</option><option value="sp" ${c.cj==='sp'?'selected':''}>用空格连起来</option><option value="no" ${c.cj==='no'?'selected':''}>直接连在一起</option></select><div class="hint" style="margin-top:8px">他的每条回复和主动消息，会由这么多张字卡拼成一条消息发给你，设成 1 就是只用一张</div></div>
-  <div class="g"><h3>聊天显示</h3><label>时间戳</label><select data-c="ts"><option value="each" ${c.ts==='each'?'selected':''}>每条消息都显示</option><option value="gap" ${c.ts==='gap'?'selected':''}>间隔较久时显示</option><option value="off" ${c.ts==='off'?'selected':''}>不显示</option></select>${sw('readOn','显示已读标识')}<div class="pair">${num('ghost','已读不回概率（%）',0,1,100)}${num('stPct','他发表情的概率（%）',0,1,100)}</div><div class="pair">${num('quotePct','他引用我消息的概率（%）',0,1,100)}<div></div></div><div class="pair">${num('patPct','他拍一拍的概率（%）',0,1,100)}<div></div></div><label>拍一拍后缀</label><input type="text" data-c="suffix" value="${esc(c.suffix)}"></div>
+  <div class="g"><h3>梦角的情绪与意图</h3><div class="hint" style="margin:8px 0 12px">每条消息下面会标出他此刻的情绪和想表达的意图，从这里的词里随机抽。一行一个，自己改成他的说话方式。</div><label>情绪</label><textarea id="il-mood">${esc(intentList('mood').join('\n'))}</textarea><label>意图</label><textarea id="il-intent">${esc(intentList('intent').join('\n'))}</textarea></div>
+  <div class="g"><h3>聊天显示</h3><label>梦角消息意图</label><select data-c="intent"><option value="full" ${(c.intent||'full')==='full'?'selected':''}>每条都显示</option><option value="rand" ${c.intent==='rand'?'selected':''}>有时显示</option><option value="off" ${c.intent==='off'?'selected':''}>不显示</option></select><label>梦角视角的送达损耗</label><select data-c="loss"><option value="on" ${c.loss!=='off'?'selected':''}>开：我发的话会随机扭曲 / 碎片 / 丢失 / 残缺</option><option value="off" ${c.loss==='off'?'selected':''}>关：对方原样收到</option></select><label>时间戳</label><select data-c="ts"><option value="each" ${c.ts==='each'?'selected':''}>每条消息都显示</option><option value="gap" ${c.ts==='gap'?'selected':''}>间隔较久时显示</option><option value="off" ${c.ts==='off'?'selected':''}>不显示</option></select>${sw('readOn','显示已读标识')}<div class="pair">${num('ghost','已读不回概率（%）',0,1,100)}${num('stPct','他发表情的概率（%）',0,1,100)}</div><div class="pair">${num('quotePct','他引用我消息的概率（%）',0,1,100)}<div></div></div><div class="pair">${num('patPct','他拍一拍的概率（%）',0,1,100)}<div></div></div><label>拍一拍后缀</label><input type="text" data-c="suffix" value="${esc(c.suffix)}"></div>
   <div class="g"><h3>安装</h3>${standalone()?'<div class="hint" style="margin-top:12px">已经在桌面应用里运行</div>':`<div class="row" style="margin-top:12px">${dip?'<button class="btn" id="ins">安装到桌面</button>':''}</div><div class="hint" style="margin-top:8px">${dip?'点上面的按钮，就会像普通应用一样出现在桌面上':'用 Chrome 打开网站后，在菜单里选「安装应用」或「添加到主屏幕」；iPhone 请用 Safari，点分享，再选「添加到主屏幕」'}</div>`}</div>
   <div class="g"><h3>后台运行与消息通知</h3><div class="hint" style="margin:8px 0 12px">当陆沉在聊天中发来新消息，而你正在使用其他页面或网页处于后台时，尝试发送手机系统通知。通知权限与视频通话模拟功能分开管理。</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="message-notify-enable">${c.messageNotify?'关闭消息通知':'开启消息通知'}</button><button class="btn ghost" id="wake-enable">保持屏幕唤醒</button></div><div class="hint" id="runtime-status" style="margin-top:10px">${('Notification' in window)?(Notification.permission==='granted'?'系统通知权限：已允许':Notification.permission==='denied'?'系统通知权限：已被禁止':'系统通知权限：尚未授权'):'当前浏览器不支持系统通知'} · 消息通知：${c.messageNotify?'已开启':'未开启'} · ${('wakeLock' in navigator)?'屏幕唤醒：可用':'屏幕唤醒：当前浏览器不支持'}</div><div class="hint" style="margin-top:8px">注意：网页在后台仍能运行时，可以尝试发送消息通知；网页被系统彻底冻结、关闭或清理后，纯网页无法独立产生新消息或保证推送。可靠的关闭网页后推送需要服务器推送服务。</div></div>
   <div class="g"><h3>数据</h3><div class="row" style="margin-top:12px"><button class="btn ghost" id="ex">导出全部数据</button><button class="btn ghost" id="im">导入备份</button></div></div>
@@ -865,6 +963,7 @@ function vSet(){
   if($('#message-notify-enable'))$('#message-notify-enable').onclick=async()=>{if(S.cfg.messageNotify){S.cfg.messageNotify=false;save();vSet();return}const ok=await enableMessageNotifications();if(ok){toast('消息通知已开启');vSet()}else{const st=$('#runtime-status');if(st)st.textContent='消息通知未开启；请检查浏览器通知权限设置'}};
   if($('#wake-enable'))$('#wake-enable').onclick=async()=>{const ok=await requestWakeLock();const st=$('#runtime-status');if(st)st.textContent=(st.textContent.split(' · ')[0]||'')+' · '+(ok?'屏幕唤醒：已请求':'屏幕唤醒：未能启用（需在支持的浏览器中使用）')};
   if($('#ins'))$('#ins').onclick=async()=>{dip.prompt();await dip.userChoice;dip=null;vSet()};
+  ['mood','intent'].forEach(k=>{$('#il-'+k).oninput=e=>{S.intents=Object.assign({},S.intents,{[k]:e.target.value.split('\n').map(v=>v.trim()).filter(Boolean)});save()}});
   $('#ex').onclick=()=>{
     const d=Object.assign({},S,{cfg:Object.assign({},S.cfg)});
     const js=JSON.stringify(d);
