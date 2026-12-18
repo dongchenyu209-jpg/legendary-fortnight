@@ -202,7 +202,7 @@ set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circ
 const TABS=[['chat','聊天'],['mail','来信'],['cards','字卡'],['set','设置']];
 const CATS={状态:'显示在聊天页头像下方',心情:'显示在聊天页头像下方',拍一拍:'你拍一拍他之后，他从这里随机回一条（没有则用字卡）',字卡:'回复、主动发来的话和来信，都从这里随机抽'};
 const BGS=['linear-gradient(180deg,#f3f6fa,#e0e7ef)','linear-gradient(160deg,#e1e9f2,#c5d3e4 60%,#b4c3d8)','radial-gradient(circle at 25% 10%,#f8fafd,#d2dae6 72%)','linear-gradient(200deg,#e8ebf1,#cbcedb 60%,#b9bdcf)','linear-gradient(180deg,#dde9ec,#bfd0d6)','linear-gradient(180deg,#323c4a,#1f2732)','linear-gradient(180deg,#f1f1f4,#e2e4ea)','linear-gradient(170deg,#e9edf3,#d8e0ea 50%,#c4cfde)'];
-const def=()=>({cfg:{name:'Ta',me:'我',rMin:3,rMax:300,rUnit:'seconds',rcMax:2,intent:'full',loss:'on',qMin:3,qMax:8,pOn:true,pMin:120,pMax:60,lOn:true,lMin:6,lMax:36,mood:true,moodMin:5,moodMax:180,quotePct:25,ghost:10,stPct:25,ts:'gap',readOn:true,suffix:'的小脑袋',patPct:12,lrMin:5,lrMax:120,lnMin:2,lnMax:4,pcMin:1,pcMax:2,ccMin:1,ccMax:2,cj:'nl',messageNotify:false},st:{me:[],ta:[]},av:'',meAv:'',bg:0,bgImg:'',callBg:'',msgs:[],letters:[],cards:{状态:[],心情:[],拍一拍:[],字卡:[]},cur:{状态:'',心情:''},used:{},pending:[],nextP:0,nextL:0,nextMood:0,unread:false,replyState:'',quiz:'',view:'her'});
+const def=()=>({cfg:{name:'Ta',me:'我',rMin:3,rMax:300,rUnit:'seconds',rcMax:2,intent:'full',loss:'on',qSec:5,pOn:true,pMin:120,pMax:60,lOn:true,lMin:6,lMax:36,mood:true,moodMin:5,moodMax:180,quotePct:25,ghost:10,stPct:25,ts:'gap',readOn:true,suffix:'的小脑袋',patPct:12,lrMin:5,lrMax:120,lnMin:2,lnMax:4,pcMin:1,pcMax:2,ccMin:1,ccMax:2,cj:'nl',messageNotify:false},st:{me:[],ta:[]},av:'',meAv:'',bg:0,bgImg:'',callBg:'',msgs:[],letters:[],cards:{状态:[],心情:[],拍一拍:[],字卡:[]},cur:{状态:'',心情:''},used:{},pending:[],nextP:0,nextL:0,nextMood:0,unread:false,replyState:'',quiz:'',view:'her'});
 function normCards(c){
   const o=Object.assign(def().cards,c||{});
   ['回复','主动','来信','语录'].forEach(k=>{
@@ -426,7 +426,7 @@ function drawMsgs(){
     if(m.r==='s'){h+=`<div class="sn">${esc(m.t)}</div>`;return}
     const me=m.r==='me',right=him?!me:me;
     const q=m.quote?`<div class="quote-preview">${esc(m.quote.r==='me'?c.me:c.name)}：${esc(m.quote.t||'[图片]')}</div>`:'';
-    const dv=me&&!m.img&&m.dv&&m.dv!=='full'?m.dv:'',lostHim=him&&dv==='lost';
+    const dv=me&&!m.img&&DV_LABEL[m.dv]?m.dv:'',lostHim=him&&dv==='lost';
     const tag=!him&&dv?`<span class="delivtag">${DV_LABEL[dv]}</span>`:'';
     const body=m.img?`<div class="b st"><img class="${m.ph?'ph':''}" src="${m.img}" alt=""></div>`:`<div class="b${dv?' dvb':''}${lostHim?' lost':''}">${tag}${q}${lossBody(m,him)}</div>`;
     if(lostHim&&!flashed.has(m.at)){flashed.add(m.at);fresh=true}
@@ -516,36 +516,16 @@ function drawIntent(){
 }
 const NOISE="▓▒░█▚▞◘◙⌧⌫⍰ᛒᚱᛗ⟟‡∷≋⌁▤▥◈◇⟁⌬ﾊﾋﾌﾍﾎ";
 const GARBLE_TS=["0▓:⅞▓","▓▓:▓▓","23:5▚","--:--","０▓:▓○"];
-const MISHEAR = {
-  "想他":["你今天是不是很闲","……你是想让我先说想你吧","嗯，知道了","我也想你——这句我替你说了"],
-  "日常":["哦，所以呢","你在跟我汇报吗","嗯，吃过了","这个不用告诉我"],
-  "情绪":["你又怎么了","这种事你自己能处理","别想太多","所以你想让我做什么"],
-  "脾气":["那就别理了","随便你","我什么时候不忙了","你每次都这样"],
-  "撒娇":["别撒娇","多大了","你自己玩去","嗯"],
-  "深夜":["睡吧","明天还要早起","别熬夜了","哦"],
-  "道歉":["知道了","不用","下次注意","嗯"],
-  "通用":["？","什么意思","你说什么","没看懂"]
-};
-const TAG_RULES = [
-  ["想他",["想你","想我","梦见","陪我","在干嘛","找我","想见"]],
-  ["情绪",["难过","累","哭","害怕","烦","不开心","压力","委屈","闷","心口"]],
-  ["脾气",["不理","算了","生气","讨厌","凭什么","无语","哼","烦死","记着"]],
-  ["撒娇",["抱","亲","哄","夸","嘛","好不好","必须","不管"]],
-  ["深夜",["睡","失眠","凌晨","三点","困","梦"]],
-  ["道歉",["对不起","抱歉","不该","原谅","我错"]],
-  ["日常",["吃了","吃饭","下雨","天气","洗澡","上班","下班","买了","睡衣"]]
-];
-function detectTag(t){for(const r of TAG_RULES)if(r[1].some(k=>t.includes(k)))return r[0];return'通用'}
 const noiseCh=()=>NOISE[Math.floor(Math.random()*NOISE.length)];
 function cutText(t){const a=[...String(t||'')];if(!a.length)return'…';return a.slice(0,Math.max(1,Math.ceil(a.length*.55))).join('')+'…'}
 function garbleText(t){return [...t].map(ch=>Math.random()<.5?noiseCh():ch).join('')}
 function partialText(t){const a=[...t],keep=Math.ceil(a.length*.62);let out='';for(let i=0;i<keep;i++){out+=Math.random()<.28?noiseCh():a[i];if(Math.random()<.06)out+=noiseCh()}return out}
-const DV=['full','distorted','partial','lost','cut'],DV_LABEL={distorted:'扭曲',partial:'碎片',lost:'丢失',cut:'残缺'};
+const DV_LABEL={partial:'碎片',lost:'丢失',cut:'残缺'};
 function withLoss(m){
   if(m.img||!m.t||S.cfg.loss==='off')return m;
-  const dv=Math.random()<.36?'full':rnd(DV.slice(1));
+  const dv=Math.random()<.52?'full':rnd(['partial','lost','cut']);
   m.dv=dv;
-  m.sh=dv==='distorted'?rnd(MISHEAR[detectTag(m.t)]||MISHEAR['通用']):dv==='partial'?partialText(m.t):dv==='lost'?garbleText(m.t):dv==='cut'?cutText(m.t):m.t;
+  m.sh=dv==='partial'?partialText(m.t):dv==='lost'?garbleText(m.t):dv==='cut'?cutText(m.t):m.t;
   m.gi=Math.floor(Math.random()*GARBLE_TS.length);
   return m;
 }
@@ -554,7 +534,7 @@ function lossBody(m,him){
   if(m.dv==='lost')return `<span class="garble">${esc(m.sh)}</span><div class="gapline">${GARBLE_TS[m.gi||0]} · 时间戳不可读</div>`;
   if(m.dv==='partial')return `<span class="garble" style="filter:blur(.15px)">${esc(m.sh)}</span>`;
   if(m.dv==='cut')return `<span class="garble" style="opacity:.8">${esc(m.sh)}</span>`;
-  return esc(m.sh);
+  return esc(m.t);
 }
 const flashed=new Set();
 function edgeFlash(){
@@ -594,51 +574,44 @@ function queueExtra(){
   let t=Date.now();
   for(let i=1,n=rint(1,Math.max(1,S.cfg.rcMax));i<n;i++){t+=1500+Math.random()*2500;S.pending.push({k:'msg2',at:t})}
 }
-function parseQuiz(text){
-  return text.split('\n').map(l=>{
-    const [q,...rest]=l.split(/[|｜]/);
-    return {q:q.trim(),opts:rest.join('/').split(/[\/／]/).map(v=>v.trim()).filter(Boolean)};
-  }).filter(x=>x.q);
-}
 function sendQuiz(list){
-  const lo=Math.max(0,S.cfg.qMin),hi=Math.max(lo,S.cfg.qMax);
-  let t=Math.max(Date.now(),...S.pending.filter(p=>p.k==='q').map(p=>p.at));
+  const gap=(+S.cfg.qSec||5)*1000;
   sysNote(`我发给${S.cfg.name}一份问卷（共 ${list.length} 题）`);
-  list.forEach((x,i)=>{t+=(lo+Math.random()*(hi-lo))*1000;S.pending.push({k:'q',at:t,q:x.q,opts:x.opts,last:i===list.length-1})});
+  list.forEach((x,i)=>S.pending.push({k:'q',at:Date.now()+gap*(i+1),q:x.q,opts:x.opts}));
   save();drawMsgs();
 }
 function answerQuiz(p){
-  const t=p.opts.length?rnd(p.opts):stitch('字卡',S.cfg.ccMin,S.cfg.ccMax,SEP[S.cfg.cj]??'\n');
-  addTa({t:t||'……',quote:{r:'me',t:p.q}});
-  if(p.last)sysNote('问卷答完了');
+  addTa({t:rnd(p.opts)||'……',quote:{r:'me',t:p.q}});
 }
 function quizSheet(){
-  let list=(Array.isArray(S.quiz)?S.quiz:parseQuiz(S.quiz||'').map(x=>({q:x.q,o:x.opts}))).map(x=>{const o=Array.isArray(x.o)?[...x.o]:String(x.o||'').split(/[\/／]/).map(v=>v.trim()).filter(Boolean);while(o.length<2)o.push('');return {q:x.q,o}});
-  if(!list.length)list=[{q:'',o:['','']}];
-  sheet(`<div class="qz"><h2 class="serif">问问${esc(S.cfg.name)}</h2><div class="qz-sub">想知道的事，一题一题问</div><div id="qzl"></div><button class="qz-add" id="qa">＋ 再问一题</button><div class="qz-time"><span>每题思考</span><input type="number" id="q1" min="0" inputmode="numeric" value="${S.cfg.qMin}"><i>到</i><input type="number" id="q2" min="0" inputmode="numeric" value="${S.cfg.qMax}"><span>秒</span></div><button class="qz-send" id="qs">递给${esc(S.cfg.name)}</button></div>`,m=>{
-    const el=id=>m.querySelector(id),keep=()=>{S.quiz=list;save()};
-    const draw=()=>{
-      el('#qzl').innerHTML=list.map((x,i)=>`<div class="qz-card" data-i="${i}"><div class="qz-top"><b class="serif">${i+1}</b><input class="qz-q serif" placeholder="想问什么" value="${esc(x.q)}">${list.length>1?'<button class="qz-del" aria-label="删除这题">×</button>':''}</div>${x.o.map((v,j)=>`<div class="qz-opt" data-j="${j}"><span>${j+1}</span><input class="qz-o" placeholder="选项 ${j+1}" value="${esc(v)}">${x.o.length>2?'<button class="qz-del qz-odel" aria-label="删除这个选项">×</button>':''}</div>`).join('')}<button class="qz-more">＋ 添加选项</button></div>`).join('');
-      m.querySelectorAll('.qz-card').forEach(c=>{
-        const i=+c.dataset.i,d=c.querySelector('.qz-top .qz-del');
-        c.querySelector('.qz-q').oninput=e=>{list[i].q=e.target.value;keep()};
-        c.querySelectorAll('.qz-opt').forEach(r=>{
-          const j=+r.dataset.j,x=r.querySelector('.qz-odel');
-          r.querySelector('.qz-o').oninput=e=>{list[i].o[j]=e.target.value;keep()};
-          if(x)x.onclick=()=>{list[i].o.splice(j,1);keep();draw()};
-        });
-        c.querySelector('.qz-more').onclick=()=>{list[i].o.push('');keep();draw();[...m.querySelectorAll(`.qz-card[data-i="${i}"] .qz-o`)].pop().focus()};
-        if(d)d.onclick=()=>{list.splice(i,1);keep();draw()};
-      });
+  const list=(Array.isArray(S.quiz)?S.quiz:[]).filter(x=>Array.isArray(x.o));
+  if(!list.length)list.push({q:'',o:['','']});
+  sheet(`<div class="qz"><h2 class="serif">问问${esc(S.cfg.name)}</h2><div class="qz-sub">想知道的事，一题一题问</div><div id="qzl"></div><button class="qz-add" id="qa">＋ 再问一题</button><div class="qz-time"><span>每题间隔</span><input type="number" id="qt" min="1" inputmode="numeric" value="${S.cfg.qSec}"><span>秒</span></div><button class="qz-send" id="qs">递给${esc(S.cfg.name)}</button></div>`,m=>{
+    const draw=focus=>{
+      m.querySelector('#qzl').innerHTML=list.map((x,i)=>`<div class="qz-card"><div class="qz-top"><b class="serif">${i+1}</b><input class="qz-q serif" data-i="${i}" placeholder="想问什么" value="${esc(x.q)}">${list.length>1?`<button class="qz-del" data-i="${i}">×</button>`:''}</div>${x.o.map((v,j)=>`<div class="qz-opt"><span>${j+1}</span><input class="qz-o" data-i="${i}" data-j="${j}" placeholder="选项 ${j+1}" value="${esc(v)}">${x.o.length>2?`<button class="qz-del" data-i="${i}" data-j="${j}">×</button>`:''}</div>`).join('')}<button class="qz-more" data-i="${i}">＋ 添加选项</button></div>`).join('');
+      if(focus)[...m.querySelectorAll(focus)].pop().focus();
     };
     draw();
-    el('#qa').onclick=()=>{list.push({q:'',o:['','']});keep();draw();[...m.querySelectorAll('.qz-q')].pop().focus()};
-    ['q1','q2'].forEach((id,i)=>el('#'+id).onchange=e=>{S.cfg[i?'qMax':'qMin']=Math.max(0,Number(e.target.value)||0);save()});
-    el('#qs').onclick=()=>{
-      const out=list.filter(x=>x.q.trim()).map(x=>({q:x.q.trim(),opts:x.o.map(v=>v.trim()).filter(Boolean)}));
-      if(!out.length){toast('先写一道题吧');return}
-      if(out.some(x=>!x.opts.length)&&!chatCardPool().length){toast('字卡库是空的：请给每道题填选项，或先添加字卡');return}
-      m.remove();sendQuiz(out);
+    m.oninput=e=>{
+      const t=e.target,{i,j}=t.dataset;
+      if(t.id==='qt')S.cfg.qSec=Math.max(1,+t.value||5);
+      else if(j!==undefined)list[i].o[j]=t.value;
+      else list[i].q=t.value;
+      S.quiz=list;save();
+    };
+    m.onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      const {i,j}=b.dataset;
+      if(b.id==='qa'){list.push({q:'',o:['','']});draw('.qz-q')}
+      else if(b.id==='qs'){
+        const out=list.filter(x=>x.q.trim()).map(x=>({q:x.q.trim(),opts:x.o.map(v=>v.trim()).filter(Boolean)}));
+        if(!out.length)return toast('先写一道题吧');
+        if(out.some(x=>!x.opts.length))return toast('每道题至少填一个选项');
+        m.remove();sendQuiz(out);
+      }
+      else if(b.classList.contains('qz-more')){list[i].o.push('');draw(`.qz-card:nth-child(${+i+1}) .qz-o`)}
+      else if(b.classList.contains('qz-del')){j!==undefined?list[i].o.splice(j,1):list.splice(i,1);S.quiz=list;save();draw()}
     };
   });
 }
@@ -931,14 +904,14 @@ function vSet(){
   <div class="g"><h3>头像与称呼</h3>
   <div class="row" style="gap:22px;margin:12px 0 0"><button id="a1" style="text-align:center"><div class="avw">${avatar(S.av,c.name)}</div><div class="hint">Ta 的头像</div></button><button id="a2" style="text-align:center"><div class="avw">${avatar(S.meAv,c.me)}</div><div class="hint">我的头像</div></button></div>
   <div class="pair"><div><label>Ta 的名字</label><input type="text" data-c="name" value="${esc(c.name)}"></div><div><label>我的称呼</label><input type="text" data-c="me" value="${esc(c.me)}"></div></div></div>
-  <div class="g"><h3>回复节奏</h3><div class="pair">${num('rMin','最快（秒）')}${num('rMax','最慢（秒）')}</div><div class="hint" style="margin-top:8px">你发出消息后，他会在这个区间内随机时间回复</div><div class="pair">${num('rcMax','每次回复最多（条）',1,1,10)}<div></div></div><div class="pair">${num('qMin','问卷每题最快（秒）')}${num('qMax','问卷每题最慢（秒）')}</div></div>
+  <div class="g"><h3>回复节奏</h3><div class="pair">${num('rMin','最快（秒）')}${num('rMax','最慢（秒）')}</div><div class="hint" style="margin-top:8px">你发出消息后，他会在这个区间内随机时间回复</div><div class="pair">${num('rcMax','每次回复最多（条）',1,1,10)}<div></div></div><div class="pair">${num('qSec','问卷每题间隔（秒）')}<div></div></div></div>
   <div class="g"><h3>主动发消息</h3>${sw('pOn','让他主动找我')}<div class="pair">${num('pMin','最短间隔（秒）')}${num('pMax','最长间隔（分钟）')}</div><div class="pair">${num('pcMin','每次最少发（条）',1,1,10)}${num('pcMax','每次最多发（条）',1,1,10)}</div>${sw('mood','自动随机更换状态和心情')}<div class="pair">${num('moodMin','最短更换间隔（分钟）',5,1,180)}${num('moodMax','最长更换间隔（分钟）',5,1,180)}</div><div class="hint">开启后，会在设定区间内随机更换状态和心情。</div></div>
   <div class="g"><h3>来信</h3>${sw('lOn','让他不定时寄信')}<div class="pair">${num('lMin','最短间隔（小时）',0,.5)}${num('lMax','最长间隔（小时）',0,.5)}</div>
   <div class="pair">${num('lrMin','回我的信最快（分钟）')}${num('lrMax','回我的信最慢（分钟）')}</div>
   <div class="pair">${num('lnMin','每封信最少（条）',1,1,10)}${num('lnMax','每封信最多（条）',1,1,10)}</div><div class="hint" style="margin-top:8px">每封信由几条字卡拼成，主动来信和回我的信共用这个条数</div></div>
   <div class="g"><h3>拼字卡</h3><div class="pair">${num('ccMin','每条消息最少拼（张）',1,1,10)}${num('ccMax','每条消息最多拼（张）',1,1,10)}</div><label>拼接方式</label><select data-c="cj"><option value="nl" ${c.cj==='nl'?'selected':''}>每张换一行</option><option value="sp" ${c.cj==='sp'?'selected':''}>用空格连起来</option><option value="no" ${c.cj==='no'?'selected':''}>直接连在一起</option></select><div class="hint" style="margin-top:8px">他的每条回复和主动消息，会由这么多张字卡拼成一条消息发给你，设成 1 就是只用一张</div></div>
   <div class="g"><h3>梦角的情绪与意图</h3><div class="hint" style="margin:8px 0 12px">每条消息下面会标出他此刻的情绪和想表达的意图，从这里的词里随机抽。一行一个，自己改成他的说话方式。</div><label>情绪</label><textarea id="il-mood">${esc(intentList('mood').join('\n'))}</textarea><label>意图</label><textarea id="il-intent">${esc(intentList('intent').join('\n'))}</textarea></div>
-  <div class="g"><h3>聊天显示</h3><label>梦角消息意图</label><select data-c="intent"><option value="full" ${(c.intent||'full')==='full'?'selected':''}>每条都显示</option><option value="rand" ${c.intent==='rand'?'selected':''}>有时显示</option><option value="off" ${c.intent==='off'?'selected':''}>不显示</option></select><label>梦角视角的送达损耗</label><select data-c="loss"><option value="on" ${c.loss!=='off'?'selected':''}>开：我发的话会随机扭曲 / 碎片 / 丢失 / 残缺</option><option value="off" ${c.loss==='off'?'selected':''}>关：对方原样收到</option></select><label>时间戳</label><select data-c="ts"><option value="each" ${c.ts==='each'?'selected':''}>每条消息都显示</option><option value="gap" ${c.ts==='gap'?'selected':''}>间隔较久时显示</option><option value="off" ${c.ts==='off'?'selected':''}>不显示</option></select>${sw('readOn','显示已读标识')}<div class="pair">${num('ghost','已读不回概率（%）',0,1,100)}${num('stPct','他发表情的概率（%）',0,1,100)}</div><div class="pair">${num('quotePct','他引用我消息的概率（%）',0,1,100)}<div></div></div><div class="pair">${num('patPct','他拍一拍的概率（%）',0,1,100)}<div></div></div><label>拍一拍后缀</label><input type="text" data-c="suffix" value="${esc(c.suffix)}"></div>
+  <div class="g"><h3>聊天显示</h3><label>梦角消息意图</label><select data-c="intent"><option value="full" ${(c.intent||'full')==='full'?'selected':''}>每条都显示</option><option value="rand" ${c.intent==='rand'?'selected':''}>有时显示</option><option value="off" ${c.intent==='off'?'selected':''}>不显示</option></select><label>梦角视角的送达损耗</label><select data-c="loss"><option value="on" ${c.loss!=='off'?'selected':''}>开：我发的话会随机碎片 / 丢失 / 残缺</option><option value="off" ${c.loss==='off'?'selected':''}>关：对方原样收到</option></select><label>时间戳</label><select data-c="ts"><option value="each" ${c.ts==='each'?'selected':''}>每条消息都显示</option><option value="gap" ${c.ts==='gap'?'selected':''}>间隔较久时显示</option><option value="off" ${c.ts==='off'?'selected':''}>不显示</option></select>${sw('readOn','显示已读标识')}<div class="pair">${num('ghost','已读不回概率（%）',0,1,100)}${num('stPct','他发表情的概率（%）',0,1,100)}</div><div class="pair">${num('quotePct','他引用我消息的概率（%）',0,1,100)}<div></div></div><div class="pair">${num('patPct','他拍一拍的概率（%）',0,1,100)}<div></div></div><label>拍一拍后缀</label><input type="text" data-c="suffix" value="${esc(c.suffix)}"></div>
   <div class="g"><h3>安装</h3>${standalone()?'<div class="hint" style="margin-top:12px">已经在桌面应用里运行</div>':`<div class="row" style="margin-top:12px">${dip?'<button class="btn" id="ins">安装到桌面</button>':''}</div><div class="hint" style="margin-top:8px">${dip?'点上面的按钮，就会像普通应用一样出现在桌面上':'用 Chrome 打开网站后，在菜单里选「安装应用」或「添加到主屏幕」；iPhone 请用 Safari，点分享，再选「添加到主屏幕」'}</div>`}</div>
   <div class="g"><h3>后台运行与消息通知</h3><div class="hint" style="margin:8px 0 12px">当陆沉在聊天中发来新消息，而你正在使用其他页面或网页处于后台时，尝试发送手机系统通知。通知权限与视频通话模拟功能分开管理。</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="message-notify-enable">${c.messageNotify?'关闭消息通知':'开启消息通知'}</button><button class="btn ghost" id="wake-enable">保持屏幕唤醒</button></div><div class="hint" id="runtime-status" style="margin-top:10px">${('Notification' in window)?(Notification.permission==='granted'?'系统通知权限：已允许':Notification.permission==='denied'?'系统通知权限：已被禁止':'系统通知权限：尚未授权'):'当前浏览器不支持系统通知'} · 消息通知：${c.messageNotify?'已开启':'未开启'} · ${('wakeLock' in navigator)?'屏幕唤醒：可用':'屏幕唤醒：当前浏览器不支持'}</div><div class="hint" style="margin-top:8px">注意：网页在后台仍能运行时，可以尝试发送消息通知；网页被系统彻底冻结、关闭或清理后，纯网页无法独立产生新消息或保证推送。可靠的关闭网页后推送需要服务器推送服务。</div></div>
   <div class="g"><h3>数据</h3><div class="row" style="margin-top:12px"><button class="btn ghost" id="ex">导出全部数据</button><button class="btn ghost" id="im">导入备份</button></div></div>
